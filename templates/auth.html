@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQU-04 | {{ mode_title }}</title>
+    <style>
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: #0f172a;
+            color: #f8fafc;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 1rem;
+        }
+        .box {
+            width: 100%;
+            max-width: 400px;
+            background: #1e293b;
+            border: 1px solid #334155;
+            border-radius: 12px;
+            padding: 1.5rem;
+        }
+        h1 { font-size: 1.35rem; margin-bottom: 0.35rem; }
+        p { color: #94a3b8; font-size: 0.88rem; margin-bottom: 1.1rem; }
+        label { display: block; font-size: 0.85rem; margin-bottom: 0.3rem; color: #cbd5e1; }
+        input {
+            width: 100%;
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            border: 1px solid #475569;
+            background: #0f172a;
+            color: #f8fafc;
+            margin-bottom: 0.9rem;
+        }
+        button {
+            width: 100%;
+            padding: 0.65rem;
+            border: none;
+            border-radius: 8px;
+            background: #38bdf8;
+            color: #0f172a;
+            font-weight: 700;
+            cursor: pointer;
+        }
+        .msg {
+            padding: 0.6rem 0.75rem;
+            border-radius: 8px;
+            font-size: 0.85rem;
+            margin-bottom: 0.9rem;
+            background: rgba(56, 189, 248, 0.15);
+            color: #e0f2fe;
+        }
+        .switch { margin-top: 1rem; text-align: center; font-size: 0.86rem; color: #94a3b8; }
+        .switch a { color: #38bdf8; text-decoration: none; }
+    </style>
+</head>
+<body>
+<div class="box">
+    <h1>{{ mode_title }}</h1>
+    <p>AQU-04 Nitrogen Removal Analysis Portal</p>
+    {% with messages = get_flashed_messages() %}
+      {% if messages %}
+        {% for m in messages %}
+          <div class="msg">{{ m }}</div>
+        {% endfor %}
+      {% endif %}
+    {% endwith %}
+    <form method="POST">
+        <label for="username">Username</label>
+        <input id="username" name="username" type="text" required autocomplete="username">
+        <label for="password">Password (min 8 chars)</label>
+        <input id="password" name="password" type="password" required autocomplete="current-password">
+        <button type="submit">{{ submit_label }}</button>
+    </form>
+    <div class="switch">
+        {% if is_login %}
+            Need an account? <a href="{{ url_for('register') }}">Register</a>
+        {% else %}
+            Already have an account? <a href="{{ url_for('login') }}">Log in</a>
+        {% endif %}
+    </div>
+</div>
+</body>
+</html>

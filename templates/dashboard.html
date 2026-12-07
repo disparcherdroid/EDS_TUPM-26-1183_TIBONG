@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AQU-04 | Formalin RAS Nitrogen Removal Analysis</title>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --bg: #0f172a;
+            --card: #1e293b;
+            --border: #334155;
+            --text: #f8fafc;
+            --muted: #94a3b8;
+            --warm: #f59e0b;
+            --cold: #3b82f6;
+            --accent: #38bdf8;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            line-height: 1.5;
+            padding: 2rem 1rem;
+        }
+        .container { max-width: 1180px; margin: 0 auto; }
+        header {
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 1.25rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+        .badge {
+            display: inline-block;
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--accent);
+            font-size: 0.78rem;
+            font-weight: 700;
+            padding: 0.25rem 0.6rem;
+            border-radius: 999px;
+            margin-bottom: 0.5rem;
+            letter-spacing: 0.04em;
+        }
+        h1 { font-size: 1.55rem; font-weight: 700; margin-bottom: 0.35rem; }
+        .subtitle { color: var(--muted); font-size: 0.92rem; }
+        .user-bar { display: flex; align-items: center; gap: 0.75rem; font-size: 0.88rem; color: var(--muted); }
+        .logout-link {
+            color: var(--text);
+            border: 1px solid var(--border);
+            padding: 0.35rem 0.7rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: 0.82rem;
+        }
+        .grid-4 {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        .card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 1.15rem;
+        }
+        .kpi-label { color: var(--muted); font-size: 0.8rem; text-transform: uppercase; letter-spacing: 0.04em; }
+        .kpi-val { font-size: 1.65rem; font-weight: 700; margin: 0.2rem 0; }
+        .kpi-sub { font-size: 0.82rem; color: var(--muted); }
+        .warm-txt { color: var(--warm); }
+        .cold-txt { color: var(--cold); }
+        .charts-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+        }
+        h2 { font-size: 1.1rem; margin-bottom: 0.85rem; }
+        .table-wrap { overflow-x: auto; }
+        table { width: 100%; border-collapse: collapse; font-size: 0.86rem; }
+        th, td {
+            padding: 0.65rem 0.75rem;
+            border-bottom: 1px solid var(--border);
+            text-align: right;
+            white-space: nowrap;
+        }
+        th:first-child, td:first-child,
+        th:nth-child(2), td:nth-child(2) { text-align: left; }
+        th { color: var(--muted); font-weight: 600; background: rgba(15, 23, 42, 0.5); }
+        tr:hover td { background: rgba(255, 255, 255, 0.03); }
+        .notes { margin-top: 1.5rem; font-size: 0.88rem; color: var(--muted); }
+        .notes ul { padding-left: 1.25rem; margin-top: 0.5rem; }
+        .notes li { margin-bottom: 0.35rem; }
+        .tabs { display: flex; gap: 0.5rem; margin-bottom: 0.85rem; }
+        .tab-btn {
+            background: var(--bg);
+            color: var(--muted);
+            border: 1px solid var(--border);
+            padding: 0.4rem 0.85rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 0.85rem;
+        }
+        .tab-btn.active { background: var(--accent); color: #0f172a; font-weight: 700; border-color: var(--accent); }
+    </style>
+</head>
+<body>
+<div class="container">
+    <header>
+        <div>
+            <span class="badge">AQU-04 • USGS SCIENCEBASE (10.5066/F7R78CDT)</span>
+            <h1>Analysis of the Effects of Formalin Administration for Pseudofungi-Related Fish Disease on Nitrogen-Based Removal Efficiency</h1>
+            <p class="subtitle">Concentration-only biofilter evaluation (no flow rate in dataset) • Day-order paired blocks • Strict NM &rarr; NaN &amp; two-tier zero-inflow handling</p>
+        </div>
+        <div class="user-bar">
+            <span>Signed in as <strong>{{ username }}</strong></span>
+            <a class="logout-link" href="{{ url_for('logout') }}">Log out</a>
+        </div>
+    </header>
+
+    <div class="grid-4">
+        <div class="card">
+            <div class="kpi-label">Warmwater TAN (~19.6 °C)</div>
+            <div class="kpi-val warm-txt">+0.0327 mg/L</div>
+            <div class="kpi-sub">Mean % Red: +3.30% | Median: +14.08% (n=15)</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">Coldwater TAN (~11.3 °C)</div>
+            <div class="kpi-val cold-txt">+0.1667 mg/L</div>
+            <div class="kpi-sub">Mean % Red: +32.41% | Median: +29.04% (n=17)</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">Warmwater Nitrite (~19.6 °C)</div>
+            <div class="kpi-val warm-txt">+0.0053 mg/L</div>
+            <div class="kpi-sub">Mean % Red: +1.56% | Median: +1.64% (n=17)</div>
+        </div>
+        <div class="card">
+            <div class="kpi-label">Coldwater Nitrite (~11.3 °C)</div>
+            <div class="kpi-val cold-txt">-0.0044 mg/L</div>
+            <div class="kpi-sub">Mean % Red: -3.71% | Median: -3.57% (n=18)</div>
+        </div>
+    </div>
+
+    <div class="charts-grid">
+        <div class="card">
+            <h2>Mean Absolute Concentration Change (&Delta;C = C_in &minus; C_out, mg/L)</h2>
+            <canvas id="deltaChart" height="190"></canvas>
+        </div>
+        <div class="card">
+            <h2>Mean vs. Median Percent Reduction (C_in &gt; 0)</h2>
+            <canvas id="pctChart" height="190"></canvas>
+        </div>
+    </div>
+
+    <div class="card" style="margin-bottom: 1.5rem;">
+        <h2>Summary Statistics Table</h2>
+        <div class="table-wrap">
+            <table>
+                <thead>
+                    <tr>
+                        <th>System</th>
+                        <th>Variable</th>
+                        <th>&Delta;C n</th>
+                        <th>&Delta;C Mean</th>
+                        <th>&Delta;C Median</th>
+                        <th>&Delta;C SD</th>
+                        <th>&Delta;C Min–Max</th>
+                        <th>% Red n</th>
+                        <th>% Mean</th>
+                        <th>% Median</th>
+                        <th>% SD</th>
+                        <th>% Min–Max</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for r in summary %}
+                    <tr>
+                        <td><strong>{{ r.System }}</strong></td>
+                        <td>{{ r.Variable }}</td>
+                        <td>{{ r.Delta_n }}</td>
+                        <td>{{ "%+.4f"|format(r.Delta_Mean) }}</td>
+                        <td>{{ "%+.4f"|format(r.Delta_Median) }}</td>
+                        <td>{{ "%.4f"|format(r.Delta_SD) }}</td>
+                        <td>{{ "%+.4f"|format(r.Delta_Min) }} to {{ "%+.4f"|format(r.Delta_Max) }}</td>
+                        <td>{{ r.Pct_n }}</td>
+                        <td>{{ "%+.2f%%"|format(r.Pct_Mean) }}</td>
+                        <td>{{ "%+.2f%%"|format(r.Pct_Median) }}</td>
+                        <td>{{ "%.2f%%"|format(r.Pct_SD) }}</td>
+                        <td>{{ "%+.2f%%"|format(r.Pct_Min) }} to {{ "%+.2f%%"|format(r.Pct_Max) }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card">
+        <h2>Paired Day-Order Observations (37 Initial Pairs &rarr; 35 Valid Measured Pairs)</h2>
+        <div class="tabs">
+            <button class="tab-btn active" onclick="filterRows('ALL', this)">All Pairs (37)</button>
+            <button class="tab-btn" onclick="filterRows('Warmwater', this)">Warmwater RAS (19)</button>
+            <button class="tab-btn" onclick="filterRows('Coldwater', this)">Coldwater RAS (18)</button>
+        </div>
+        <div class="table-wrap" style="max-height: 420px; overflow-y: auto;">
+            <table id="pairsTable">
+                <thead>
+                    <tr>
+                        <th>System</th>
+                        <th>Day #</th>
+                        <th>In Date</th>
+                        <th>Out Date</th>
+                        <th>TAN In</th>
+                        <th>TAN Out</th>
+                        <th>TAN &Delta;C</th>
+                        <th>TAN % Red</th>
+                        <th>NO2 In</th>
+                        <th>NO2 Out</th>
+                        <th>NO2 &Delta;C</th>
+                        <th>NO2 % Red</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for p in pairs %}
+                    <tr data-sys="{{ p.System_Short }}">
+                        <td>{{ p.System_Short }}</td>
+                        <td>Day {{ p.Day_Order }}</td>
+                        <td>{{ p.In_Date }}</td>
+                        <td>{{ p.Out_Date }}</td>
+                        <td>{{ p.TAN_In }}</td>
+                        <td>{{ p.TAN_Out }}</td>
+                        <td>{{ p.TAN_Delta }}</td>
+                        <td>{{ p.TAN_Pct }}</td>
+                        <td>{{ p.NO2_In }}</td>
+                        <td>{{ p.NO2_Out }}</td>
+                        <td>{{ p.NO2_Delta }}</td>
+                        <td>{{ p.NO2_Pct }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <div class="card notes">
+        <strong style="color: var(--text);">Methodological &amp; Verification Disclosures</strong>
+        <ul>
+            <li><strong>Concentration-Only Scope:</strong> Volumetric flow rates are absent from the dataset; removal is evaluated via concentration reduction (&Delta;C and %) rather than mass removal.</li>
+            <li><strong>Day-Order Pairing:</strong> Sampling locations are stacked in separate date blocks within each system (System 1 Warmwater: Inflow vs. Outflow; System 2 Coldwater: Before vs. After Biofilter) and paired sequentially by day index.</li>
+            <li><strong>Missing &amp; Zero-Inflow Handling:</strong> "NM" entries are parsed strictly as NaN (dropping 2 Warmwater pairs: Days 6 &amp; 7, leaving n=35 valid pairs). Three zero-inflow TAN pairs (2 Warmwater, 1 Coldwater) are retained in &Delta;C (n=35) and excluded from % reduction (n=32) to avoid undefined division by zero.</li>
+        </ul>
+    </div>
+</div>
+
+<script>
+const deltaCtx = document.getElementById('deltaChart');
+new Chart(deltaCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Warmwater TAN', 'Coldwater TAN', 'Warmwater Nitrite', 'Coldwater Nitrite'],
+        datasets: [{
+            label: 'Mean ΔC (mg/L)',
+            data: {{ chart_delta | tojson }},
+            backgroundColor: ['#f59e0b', '#3b82f6', '#fbbf24', '#60a5fa'],
+            borderRadius: 6
+        }]
+    },
+    options: {
+        plugins: { legend: { display: false } },
+        scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } },
+            y: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } }
+        }
+    }
+});
+
+const pctCtx = document.getElementById('pctChart');
+new Chart(pctCtx, {
+    type: 'bar',
+    data: {
+        labels: ['Warmwater TAN', 'Coldwater TAN', 'Warmwater Nitrite', 'Coldwater Nitrite'],
+        datasets: [
+            {
+                label: 'Mean % Reduction',
+                data: {{ chart_pct_mean | tojson }},
+                backgroundColor: '#38bdf8',
+                borderRadius: 6
+            },
+            {
+                label: 'Median % Reduction',
+                data: {{ chart_pct_median | tojson }},
+                backgroundColor: '#818cf8',
+                borderRadius: 6
+            }
+        ]
+    },
+    options: {
+        plugins: { legend: { labels: { color: '#cbd5e1' } } },
+        scales: {
+            x: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } },
+            y: { ticks: { color: '#cbd5e1' }, grid: { color: '#334155' } }
+        }
+    }
+});
+
+function filterRows(sys, btn) {
+    document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('#pairsTable tbody tr').forEach(tr => {
+        tr.style.display = (sys === 'ALL' || tr.dataset.sys === sys) ? '' : 'none';
+    });
+}
+</script>
+</body>
+</html>
