@@ -1,3 +1,4 @@
+from pathlib import Path
 import os
 import sqlite3
 import xml.etree.ElementTree as ET
@@ -12,7 +13,7 @@ app = Flask(__name__)
 # Set FLASK_SECRET_KEY in your environment for real deployments; fallback is for local dev only.
 app.secret_key = os.environ.get("FLASK_SECRET_KEY", "dev-secret-change-before-production")
 
-XML_FILE = "Water Chemistry Field Trials.xml"
+XML_FILE = Path(__file__).resolve().parent / "data" / "Water Chemistry Field Trials.xml"
 DB_PATH = "aqu04.db"
 
 
@@ -260,7 +261,7 @@ def logout():
 @login_required
 def index():
     summary, pairs, valid_pairs = load_and_analyze()
-    log_analysis_run(session["user_id"], XML_FILE, valid_pairs)
+    log_analysis_run(session["user_id"], str(XML_FILE), valid_pairs)
     return render_template(
         "dashboard.html",
         username=session.get("username", "user"),
@@ -270,7 +271,17 @@ def index():
         chart_pct_mean=[round(r["Pct_Mean"], 2) for r in summary],
         chart_pct_median=[round(r["Pct_Median"], 2) for r in summary],
     )
+from flask import send_from_directory
 
+@app.route("/outputs/animations/<path:filename>")
+def serve_animation(filename):
+    # Replace with your app's actual login guard if different
+    if "username" not in session:
+        return redirect(url_for("login"))
+    allowed = {"anim_step_progression.html", "anim_cumulative_mean.html"}
+    if filename not in allowed:
+        return "Not found", 404
+    return send_from_directory("outputs/animations", filename)
 
 if __name__ == "__main__":
     init_db()
